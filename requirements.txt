@@ -1,0 +1,4 @@
+Flask==3.0.2
+# Optional ML refinement (install if you want the KMeans layer)
+numpy==2.0.2
+scikit-learn==1.5.2

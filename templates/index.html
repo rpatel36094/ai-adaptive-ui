@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Adaptive UI Demo</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body class="{{ 'dark' if prefs.dark_mode else '' }}">
+    <header class="container header">
+      <div>
+        <h1 class="title">AI Adaptive UI Demo</h1>
+        <p class="subtitle">
+          Task dashboard that adapts at runtime based on interaction signals.
+        </p>
+      </div>
+      <div class="status">
+        <span class="pill" id="mode-pill">{{ 'Dark mode ON' if prefs.dark_mode else 'Dark mode OFF' }}</span>
+        <span class="pill" id="scale-pill">Button scale: {{ '%.2f'|format(prefs.button_scale) }}</span>
+      </div>
+    </header>
+
+    <main class="container grid">
+      <section class="card">
+        <h2>Create a task</h2>
+        {% if prefs.suggested_category %}
+          <div class="hint">
+            Suggestion: You often complete <strong>{{ prefs.suggested_category }}</strong> tasks.
+          </div>
+        {% endif %}
+        <form id="task-form" class="row">
+          <input id="task-title" type="text" placeholder="e.g., Finish report draft" autocomplete="off" />
+          <select id="task-category">
+            {% for c in categories %}
+              <option value="{{ c }}" {{ 'selected' if c == prefs.suggested_category else '' }}>{{ c }}</option>
+            {% endfor %}
+          </select>
+          <button id="btn-add" type="submit" class="btn primary">Add</button>
+        </form>
+
+        <div class="divider"></div>
+
+        <h3>Categories</h3>
+        <p class="muted">Click a category to prioritize it (learned over time).</p>
+        <div id="category-bar" class="chips">
+          {% for c in prefs.category_order %}
+            <button class="chip" id="cat-{{ c }}" type="button">{{ c }}</button>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="row between">
+          <h2>Your tasks</h2>
+          <button id="btn-refresh" class="btn" type="button">Refresh</button>
+        </div>
+        <ul id="task-list" class="task-list" aria-live="polite"></ul>
+
+        <div class="helper">
+          <p><strong>Try it:</strong></p>
+          <ol>
+            <li>Click a category chip several times to see it move forward and tasks sort accordingly.</li>
+            <li>Double-click empty space (misclick signal) to see buttons scale up.</li>
+            <li>Use mostly at night (your local time) to see dark mode enabled automatically.</li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <footer class="container footer">
+      <span>Local demo • SQLite storage • No external analytics</span>
+    </footer>
+
+    <script>
+      window.__PREFS__ = {{ prefs|tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+  </body>
+</html>
